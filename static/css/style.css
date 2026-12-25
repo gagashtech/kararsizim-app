@@ -1,0 +1,75 @@
+:root {
+  --bg: #F7F8FC;
+  --surface: #FFFFFF;
+  --ink: #1B1B3A;
+  --muted: #5C5F7E;
+  --line: #E3E6F2;
+  --primary: #2F4BFF;   /* üzerinde beyaz yazı */
+
+  /* 1-5. seçenek renkleri, üzerinde --ink yazı */
+  --opt-1: #FF5A4F;
+  --opt-2: #FFC72E;
+  --opt-3: #1FC98B;
+  --opt-4: #5B93FF;
+  --opt-5: #FF7DBB;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+}
+
+a {
+  color: var(--primary);
+}
+
+:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.site-header {
+  padding: 0 16px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  min-height: 56px;
+  color: var(--ink);
+  font-size: 1.25rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.container {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 24px 16px;
+}
+
+.card {
+  padding: 20px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+
+.card h1 {
+  margin: 0 0 8px;
+  font-size: 1.5rem;
+}
+
+.muted {
+  margin: 0;
+  color: var(--muted);
+}
