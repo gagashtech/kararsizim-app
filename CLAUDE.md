@@ -5,7 +5,7 @@ Bu dosya projenin tek kaynağıdır. Claude Code her oturumda önce bunu okur, s
 ## Durum
 
 - [x] Faz 1: İskelet ve kullanıcı modeli
-- [ ] Faz 2: Üyelik
+- [x] Faz 2: Üyelik
 - [ ] Faz 3: Anket oluşturma ve listeleme
 - [ ] Faz 4: Oylama
 - [ ] Faz 5: Arayüz
@@ -214,6 +214,39 @@ Hedef kitle gençler. Açık arka plan, canlı renkler, temiz ve ferah bir gör�
 7. Kod isimleri İngilizce, arayüz metinleri Türkçe olur. Basit ve okunur kod yaz.
 8. Git commit'ini sadece ben isteyince yap.
 9. Canlı veritabanında veri silen veya sıfırlayan komutları onayım olmadan çalıştırma.
+
+## 10. Komutlar
+
+İlk kurulum:
+
+```bash
+python3.14 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+cp .env.example .env   # SECRET_KEY doldurulmalı, yoksa uygulama başlamaz
+.venv/bin/python manage.py migrate
+```
+
+Günlük kullanım:
+
+```bash
+.venv/bin/python manage.py runserver
+.venv/bin/python manage.py check
+.venv/bin/python manage.py test
+.venv/bin/python manage.py test accounts.tests.LoginLogoutTests.test_logout_only_with_post   # tek test
+.venv/bin/python manage.py makemigrations
+.venv/bin/python manage.py createsuperuser
+```
+
+Ayrı bir lint veya build adımı yoktur.
+
+## 11. Mimari notları
+
+- **Küçük harf kuralı alan düzeyindedir.** `accounts/fields.py` e-posta ve kullanıcı adını doğrulamada, kayıtta ve sorguda küçük harfe çevirir; view veya form içinde ayrıca `.lower()` yazılmaz. `User` için `ModelForm` yazarken `field_classes = {}` ver, yoksa Django'nun form sınıfları bu alanları ezer (`accounts/admin.py`, `accounts/forms.py`).
+- **`LoginForm` alanının adı `username`** olarak kalmalıdır (`AuthenticationForm` bunu bekler), içeriği e-postadır.
+- **`next` akışı:** view bağlama yalnızca doğrulanmış `next` değerini koyar; `base.html`, `accounts/_form.html` ve giriş/kayıt bağlantıları bunu taşır. Yeni yönlendirmelerde `RedirectURLMixin` kullan.
+- Misafire özel sayfalar `GuestOnlyMixin` kullanır (`accounts/views.py`).
+- URL'ler ad alanlıdır (`accounts:login`, `polls:home`); uygulamaların `urls.py` dosyaları köke bağlanır. Şablonlar uygulama içinde değil, kökteki `templates/` klasöründedir.
+- `str(user)` kullanıcı adını döndürür; e-posta sızmasın diye kullanıcıyı gösterirken bunu kullan.
 
 ---
 

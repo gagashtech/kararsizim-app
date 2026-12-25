@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+
+{% block title %}Giriş yap · Kararsızım{% endblock %}
+
+{% block content %}
+  <section class="card">
+    <h1>Giriş yap</h1>
+    {% include "accounts/_form.html" with submit_label="Giriş yap" %}
+    <p class="muted">Hesabın yok mu? <a href="{% url 'accounts:register' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Kayıt ol</a></p>
+  </section>
+{% endblock %}

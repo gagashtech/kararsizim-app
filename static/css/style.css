@@ -5,6 +5,7 @@
   --muted: #5C5F7E;
   --line: #E3E6F2;
   --primary: #2F4BFF;   /* üzerinde beyaz yazı */
+  --error: #B3261E;     /* hata metni */
 
   /* 1-5. seçenek renkleri, üzerinde --ink yazı */
   --opt-1: #FF5A4F;
@@ -36,6 +37,11 @@ a {
 }
 
 .site-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: 16px;
   padding: 0 16px;
   background: var(--surface);
   border-bottom: 1px solid var(--line);
@@ -72,4 +78,86 @@ a {
 .muted {
   margin: 0;
   color: var(--muted);
+}
+
+.user-nav {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.nav-link,
+.button-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.user-name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.button-link {
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--primary);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.form {
+  display: grid;
+  gap: 16px;
+  margin: 16px 0;
+}
+
+.field label {
+  display: block;
+  margin-bottom: 4px;
+  font-weight: 600;
+}
+
+.field input {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  background: var(--surface);
+  border: 1px solid var(--muted);
+  border-radius: 10px;
+  color: var(--ink);
+  font: inherit;
+}
+
+.field input[aria-invalid="true"] {
+  border: 2px solid var(--error);
+}
+
+.help,
+.error p,
+p.error {
+  margin: 4px 0 0;
+  font-size: 0.875rem;
+}
+
+.help {
+  color: var(--muted);
+}
+
+.error {
+  color: var(--error);
+}
+
+.button {
+  min-height: 44px;
+  padding: 8px 20px;
+  background: var(--primary);
+  border: 0;
+  border-radius: 10px;
+  color: #FFFFFF;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
 }
