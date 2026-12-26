@@ -87,3 +87,11 @@ USE_TZ = True
 
 STATIC_URL = "static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
+# Vercel collectstatic çalıştırıp bu klasörü CDN'den sunar.
+STATIC_ROOT = BASE_DIR / "staticfiles"
+
+# Canlıda (DEBUG=False) çerezler yalnızca HTTPS üzerinden gider.
+SESSION_COOKIE_SECURE = not DEBUG
+CSRF_COOKIE_SECURE = not DEBUG
+# Vercel HTTPS'i kendi tarafında sonlandırıp bu başlığı gönderir.
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")

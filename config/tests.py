@@ -1,5 +1,10 @@
+import json
+import os
+import subprocess
+import sys
 from pathlib import Path
 
+from django.conf import settings
 from django.test import SimpleTestCase
 
 from .database import database_config
@@ -21,3 +26,26 @@ class DatabaseConfigTests(SimpleTestCase):
         self.assertEqual(config["CONN_MAX_AGE"], 0)
         self.assertTrue(config["DISABLE_SERVER_SIDE_CURSORS"])
         self.assertEqual(config["OPTIONS"], {"sslmode": "require", "prepare_threshold": None})
+
+
+class ProductionSettingsTests(SimpleTestCase):
+    def load_settings(self, debug):
+        """Ayarları ayrı bir süreçte, verilen DEBUG değeriyle yükler."""
+        code = (
+            "import json; from config import settings as s; print(json.dumps("
+            "[s.SESSION_COOKIE_SECURE, s.CSRF_COOKIE_SECURE, list(s.SECURE_PROXY_SSL_HEADER)]))"
+        )
+        env = {**os.environ, "DEBUG": debug, "SECRET_KEY": "test", "DATABASE_URL": ""}
+        output = subprocess.run(
+            [sys.executable, "-c", code], cwd=settings.BASE_DIR, env=env,
+            capture_output=True, text=True, check=True,
+        ).stdout
+        return json.loads(output)
+
+    def test_secure_cookies_only_in_production(self):
+        header = ["HTTP_X_FORWARDED_PROTO", "https"]
+        self.assertEqual(self.load_settings("False"), [True, True, header])
+        self.assertEqual(self.load_settings("True"), [False, False, header])
+
+    def test_static_root(self):
+        self.assertEqual(Path(settings.STATIC_ROOT), settings.BASE_DIR / "staticfiles")
