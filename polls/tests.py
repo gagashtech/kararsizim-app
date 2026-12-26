@@ -1,8 +1,9 @@
 from unittest import mock
 
 from django.db import IntegrityError
-from django.test import TestCase
+from django.test import RequestFactory, TestCase
 from django.urls import reverse
+from django.views.defaults import server_error
 
 from accounts.models import User
 
@@ -187,3 +188,17 @@ class PollAdminTests(TestCase):
         ):
             with self.subTest(url=url):
                 self.assertEqual(self.client.get(url).status_code, 200)
+
+
+class ErrorPageTests(TestCase):
+    def test_404_page(self):
+        for url in ("/yok/", reverse("polls:detail", args=[999])):
+            with self.subTest(url=url):
+                response = self.client.get(url)
+                self.assertContains(response, "Sayfayı bulamadık", status_code=404)
+                self.assertContains(response, "favicon.svg", status_code=404)
+
+    def test_500_page_renders_without_context(self):
+        response = server_error(RequestFactory().get("/"))
+        self.assertContains(response, "Bir şeyler ters gitti", status_code=500)
+        self.assertContains(response, "/static/css/style.css", status_code=500)

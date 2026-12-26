@@ -44,7 +44,7 @@ class PollForm(forms.ModelForm):
     class Meta:
         model = Poll
         fields = ("question",)
-        labels = {"question": "Sorun"}
+        labels = {"question": "Neye karar veremiyorsun?"}
 
     def option_values(self):
         """Şablon için: yazılanlar korunur, en az MAX_OPTIONS kutu olur."""

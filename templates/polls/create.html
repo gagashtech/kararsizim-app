@@ -8,7 +8,7 @@
     <form method="post" class="form" novalidate>
       {% csrf_token %}
       <div class="field">
-        {{ form.question.label_tag }}
+        <label for="{{ form.question.id_for_label }}">{{ form.question.label }}</label>
         {{ form.question }}
         {% for error in form.question.errors %}<p class="error">{{ error }}</p>{% endfor %}
       </div>

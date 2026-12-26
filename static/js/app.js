@@ -67,7 +67,8 @@
       const result = results.get(button.dataset.id);
       if (!result) return;
       const box = element("div", button.className);
-      box.classList.add("has-results");
+      box.classList.remove("is-loading");
+      box.classList.add("has-results", "animate");
       const fill = element("span", "option-fill");
       fill.style.width = result.percent + "%";
       fill.setAttribute("aria-hidden", "true");
@@ -96,7 +97,8 @@
     const body = new FormData(form);
     body.set("option", event.submitter.value);
     buttons.forEach((button) => (button.disabled = true));
-    status.textContent = "";
+    event.submitter.classList.add("is-loading");
+    status.textContent = "Gönderiliyor…";
 
     try {
       const response = await fetch(form.action, {
@@ -112,6 +114,30 @@
     } catch (error) {
       status.textContent = "Oyunu gönderemedik. Sayfayı yenileyip tekrar dene.";
       buttons.forEach((button) => (button.disabled = false));
+      event.submitter.classList.remove("is-loading");
     }
+  });
+})();
+
+// Diğer formlarda yükleniyor durumu; ikinci kez gönderilmesini de engeller.
+(function () {
+  document.addEventListener("submit", (event) => {
+    const button = event.submitter;
+    if (event.defaultPrevented || !button || !button.classList.contains("button")) return;
+    if (button.getAttribute("aria-busy") === "true") {
+      event.preventDefault();
+      return;
+    }
+    button.setAttribute("aria-busy", "true");
+    button.dataset.label = button.textContent;
+    button.textContent = "Bekle…";
+  });
+
+  // Geri tuşuyla dönünce düğme eski haline gelsin.
+  window.addEventListener("pageshow", () => {
+    document.querySelectorAll("[aria-busy='true']").forEach((button) => {
+      button.removeAttribute("aria-busy");
+      button.textContent = button.dataset.label;
+    });
   });
 })();

@@ -8,7 +8,7 @@ Bu dosya projenin tek kaynağıdır. Claude Code her oturumda önce bunu okur, s
 - [x] Faz 2: Üyelik
 - [x] Faz 3: Anket oluşturma ve listeleme
 - [x] Faz 4: Oylama
-- [ ] Faz 5: Arayüz
+- [x] Faz 5: Arayüz
 - [ ] Faz 6: Supabase ve Vercel ile yayına alma
 
 ## 1. Proje özeti

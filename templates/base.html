@@ -4,10 +4,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Kararsızım{% endblock %}</title>
+  <meta name="theme-color" content="#FFFFFF">
+  <link rel="icon" href="{% static 'favicon.svg' %}" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Figtree:wght@400;600;700&display=swap">
   <link rel="stylesheet" href="{% static 'css/style.css' %}">
 </head>
 <body>
+  <a class="skip-link" href="#icerik">İçeriğe geç</a>
   <header class="site-header">
+    <div class="header-inner">
     <a class="brand" href="{% url 'polls:home' %}">Kararsızım</a>
     <nav class="user-nav" aria-label="Menü">
       <a class="button button-small" href="{% url 'polls:create' %}">Anket oluştur</a>
@@ -22,8 +29,9 @@
         <a class="nav-link" href="{% url 'accounts:register' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Kayıt ol</a>
       {% endif %}
     </nav>
+    </div>
   </header>
-  <main class="container">
+  <main class="container" id="icerik" tabindex="-1">
     {% for message in messages %}
       <p class="card message" role="status">{{ message }}</p>
     {% endfor %}

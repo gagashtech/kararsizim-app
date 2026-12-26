@@ -1,11 +1,14 @@
 {% extends "base.html" %}
 
 {% block content %}
-  <h1>Kararsız mı kaldın?</h1>
+  <header class="intro">
+    <h1>Kararsız mı kaldın?</h1>
+    <p class="muted">Sor, herkes oylasın.</p>
+  </header>
   {% for poll in polls %}
     {% include "polls/_card.html" %}
   {% empty %}
-    <section class="card">
+    <section class="card empty">
       <p>Henüz anket yok. İlk soruyu sen sor.</p>
       <a class="button" href="{% url 'polls:create' %}">Anket oluştur</a>
     </section>
