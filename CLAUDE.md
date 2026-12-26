@@ -9,7 +9,8 @@ Bu dosya projenin tek kaynağıdır. Claude Code her oturumda önce bunu okur, s
 - [x] Faz 3: Anket oluşturma ve listeleme
 - [x] Faz 4: Oylama
 - [x] Faz 5: Arayüz
-- [ ] Faz 6: Supabase ve Vercel ile yayına alma
+- [x] Faz 6: Supabase veritabanı
+- [ ] Faz 7: Vercel ile yayına alma
 
 ## 1. Proje özeti
 
@@ -74,7 +75,7 @@ kararsizim/
 ├── .python-version
 ├── .env.example
 ├── .gitignore
-├── vercel.json            (Faz 6)
+├── vercel.json            (Faz 7)
 ├── config/                settings.py, urls.py, wsgi.py
 ├── accounts/              kullanıcı modeli, kayıt, giriş, çıkış
 ├── polls/                 anket, seçenek, oy
@@ -363,18 +364,40 @@ Her fazın sonundaki istem doğrudan Claude Code'a yapıştırılabilir. Her faz
 
 > CLAUDE.md dosyasını oku ve sadece Faz 5'i yap. İş mantığını değiştirme, sadece arayüz üzerinde çalış. Önce ana sayfayı bitirip bana göster, onaylayınca diğer sayfalara geç.
 
-## Faz 6: Supabase ve Vercel ile yayına alma
+## Faz 6: Supabase veritabanı
 
 ### Benim yapacaklarım
 
 1. Supabase'de proje oluştur. Türkiye'ye yakın bir Avrupa bölgesi seç (örneğin Frankfurt).
-2. "Connect" penceresinden iki bağlantı adresini kopyala:
-   - **Transaction pooler, port 6543:** canlı uygulama için
+2. Supabase ayarlarından **Data API'yi kapat.** Uygulama veritabanına Django üzerinden bağlandığı için buna ihtiyaç yok. Açık kalırsa ve tablolarda RLS kapalıysa, e-postaların bulunduğu kullanıcı tablosu dışarıdan okunabilir hale gelebilir.
+3. "Connect" penceresinden iki bağlantı adresini kopyala:
+   - **Transaction pooler, port 6543:** canlı uygulama için (Faz 7)
    - **Session pooler, port 5432:** migration için
-3. Parolada `&`, `#`, `?` gibi karakterler varsa adres içinde URL kodlaması yap.
-4. Supabase ayarlarından **Data API'yi kapat.** Uygulama veritabanına Django üzerinden bağlandığı için buna ihtiyaç yok. Açık kalırsa ve tablolarda RLS kapalıysa, e-postaların bulunduğu kullanıcı tablosu dışarıdan okunabilir hale gelebilir.
-5. Kodu GitHub'a gönder ve repoyu Vercel'e bağla.
-6. Aşağıdaki değişkenleri Vercel'de Production ortamına ekle. Değerleri sohbete yazma.
+4. Parolada `&`, `#`, `?` gibi karakterler varsa adres içinde URL kodlaması yap.
+5. Adresleri ve parolayı sohbete yazma.
+
+### Claude Code'un yapacakları
+
+- `dj-database-url` ayarı: `conn_max_age=0`, `ssl_require=True`, `disable_server_side_cursors=True`. Transaction pooler prepared statement desteklemediği için `prepare_threshold` değeri `None` olur. Bu ayarlar SQLite kullanılırken uygulanmaz.
+- Migration'ı session pooler adresiyle yerelden nasıl çalıştıracağımı adım adım yaz.
+- `DATABASE_URL` Supabase'i gösterirken test çalıştırma.
+
+**Bitti sayılması için**
+
+- Migration'lar Supabase'de uygulanmış.
+- Yerelde Supabase veritabanıyla kayıt, giriş, anket oluşturma, üye oyu ve misafir oyu çalışır.
+- Supabase Security Advisor'da dışarı açık tablo uyarısı kalmaz.
+
+**İstem**
+
+> CLAUDE.md dosyasını oku ve sadece Faz 6'yı yap. Supabase'in güncel resmi dokümanlarını kontrol et. Benim yapmam gereken adımları sırayla anlat ve her adımda bekle. Gizli değerleri benden sohbette isteme.
+
+## Faz 7: Vercel ile yayına alma
+
+### Benim yapacaklarım
+
+1. Kodu GitHub'a gönder ve repoyu Vercel'e bağla.
+2. Aşağıdaki değişkenleri Vercel'de Production ortamına ekle. Değerleri sohbete yazma.
 
 | Değişken | Değer |
 |---|---|
@@ -386,23 +409,21 @@ Her fazın sonundaki istem doğrudan Claude Code'a yapıştırılabilir. Her faz
 
 ### Claude Code'un yapacakları
 
-- `dj-database-url` ayarı: `conn_max_age=0`, `ssl_require=True`, `disable_server_side_cursors=True`. Transaction pooler prepared statement desteklemediği için `prepare_threshold` değeri `None` olur. Bu ayarlar SQLite kullanılırken uygulanmaz.
 - `STATIC_ROOT = BASE_DIR / "staticfiles"`. Vercel `collectstatic` komutunu kendisi çalıştırır ve dosyaları CDN'den sunar. Ayrı build betiği veya WhiteNoise ekleme.
 - Vercel `manage.py` ve `WSGI_APPLICATION` üzerinden projeyi kendisi tanır. `vercel.json` içinde eski `builds` ve `routes` yapısını kullanma. Dosyada yalnızca Supabase ile aynı bölgeyi seç (Frankfurt için `"regions": ["fra1"]`).
 - Canlı ortam için `SESSION_COOKIE_SECURE`, `CSRF_COOKIE_SECURE`, `SECURE_PROXY_SSL_HEADER`
-- Migration'ı session pooler adresiyle yerelden nasıl çalıştıracağımı adım adım yaz. Build sırasında otomatik migration çalıştırma.
+- Build sırasında otomatik migration çalıştırma.
 - `python manage.py check --deploy` çıktısını incele ve uyarıları açıkla.
 
 **Bitti sayılması için**
 
 - Canlı adreste kayıt, giriş, anket oluşturma, üye oyu ve misafir oyu çalışır.
 - CSS, JavaScript ve admin sayfasının stilleri yüklenir.
-- Supabase Security Advisor'da dışarı açık tablo uyarısı kalmaz.
 - Hata sayfasında teknik ayrıntı görünmez.
 
 **İstem**
 
-> CLAUDE.md dosyasını oku ve sadece Faz 6'yı yap. Vercel ve Supabase'in güncel resmi dokümanlarını kontrol et. Benim yapmam gereken adımları sırayla anlat ve her adımda bekle. Gizli değerleri benden sohbette isteme.
+> CLAUDE.md dosyasını oku ve sadece Faz 7'yi yap. Vercel'in güncel resmi dokümanlarını kontrol et. Benim yapmam gereken adımları sırayla anlat ve her adımda bekle. Gizli değerleri benden sohbette isteme.
 
 **Kaynaklar**
 
