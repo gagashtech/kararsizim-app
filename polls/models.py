@@ -57,3 +57,39 @@ class Option(models.Model):
 
     def __str__(self):
         return self.text
+
+
+class Vote(models.Model):
+    poll = models.ForeignKey(Poll, on_delete=models.CASCADE, related_name="votes", verbose_name="anket")
+    option = models.ForeignKey(Option, on_delete=models.CASCADE, related_name="votes", verbose_name="seçenek")
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name="votes",
+        verbose_name="üye",
+    )
+    guest_token = models.UUIDField("misafir kimliği", null=True, blank=True)
+    created_at = models.DateTimeField("oylanma", auto_now_add=True)
+
+    class Meta:
+        verbose_name = "oy"
+        verbose_name_plural = "oylar"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["poll", "user"],
+                condition=models.Q(user__isnull=False),
+                name="vote_unique_user",
+            ),
+            models.UniqueConstraint(
+                fields=["poll", "guest_token"],
+                condition=models.Q(guest_token__isnull=False),
+                name="vote_unique_guest",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(user__isnull=False, guest_token__isnull=True)
+                | models.Q(user__isnull=True, guest_token__isnull=False),
+                name="vote_user_xor_guest",
+            ),
+        ]

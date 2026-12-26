@@ -24,8 +24,11 @@
     </nav>
   </header>
   <main class="container">
+    {% for message in messages %}
+      <p class="card message" role="status">{{ message }}</p>
+    {% endfor %}
     {% block content %}{% endblock %}
   </main>
-  {% block scripts %}{% endblock %}
+  <script src="{% static 'js/app.js' %}" defer></script>
 </body>
 </html>

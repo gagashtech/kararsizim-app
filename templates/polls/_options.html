@@ -1,0 +1,12 @@
+<ol class="options">
+  {% for option in poll.options.all %}
+    <li>
+      {% if can_vote %}<button type="submit" name="option" value="{{ option.pk }}"{% else %}<div{% endif %} class="option option-{{ option.position }}{% if poll.show_results %} has-results{% endif %}{% if option.pk == poll.my_option_id %} is-mine{% endif %}" data-id="{{ option.pk }}">
+        {% if poll.show_results %}<span class="option-fill" style="width: {{ option.percent }}%" aria-hidden="true"></span>{% endif %}
+        <span class="option-text">{{ option.text }}</span>
+        {% if option.pk == poll.my_option_id %}<span class="option-mine">✓ Senin seçimin</span>{% endif %}
+        {% if poll.show_results %}<span class="option-result">%{{ option.percent }} · {{ option.votes_shown }} oy</span>{% endif %}
+      {% if can_vote %}</button>{% else %}</div>{% endif %}
+    </li>
+  {% endfor %}
+</ol>

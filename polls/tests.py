@@ -156,8 +156,8 @@ class ListingTests(TestCase):
         with self.assertNumQueries(3):
             self.client.get("/")
         self.client.force_login(owner)
-        # Ek olarak oturum ve kullanıcı.
-        with self.assertNumQueries(5):
+        # Ek olarak oturum, kullanıcı ve kendi oyları.
+        with self.assertNumQueries(6):
             self.client.get("/")
 
     def test_email_is_never_shown(self):

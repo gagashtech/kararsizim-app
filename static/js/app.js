@@ -50,3 +50,68 @@
 
   refresh();
 })();
+
+// Sayfa yenilenmeden oylama. JavaScript yoksa form normal şekilde gönderilir.
+(function () {
+  function element(tag, className, text) {
+    const node = document.createElement(tag);
+    node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  function showResults(card, form, data) {
+    const results = new Map(data.options.map((option) => [String(option.id), option]));
+    const list = form.querySelector(".options");
+    list.querySelectorAll(".option").forEach((button) => {
+      const result = results.get(button.dataset.id);
+      if (!result) return;
+      const box = element("div", button.className);
+      box.classList.add("has-results");
+      const fill = element("span", "option-fill");
+      fill.style.width = result.percent + "%";
+      fill.setAttribute("aria-hidden", "true");
+      box.append(fill, button.querySelector(".option-text"));
+      if (result.id === data.chosen) {
+        box.classList.add("is-mine");
+        box.append(element("span", "option-mine", "✓ Senin seçimin"));
+      }
+      box.append(element("span", "option-result", "%" + result.percent + " · " + result.votes + " oy"));
+      button.replaceWith(box);
+    });
+    form.replaceWith(list);
+    const total = card.querySelector(".poll-total");
+    total.textContent = "Toplam " + data.total + " oy";
+    total.hidden = false;
+  }
+
+  document.addEventListener("submit", async (event) => {
+    const form = event.target.closest(".vote-form");
+    if (!form || !event.submitter) return;
+    event.preventDefault();
+
+    const card = form.closest(".poll");
+    const status = card.querySelector(".poll-status");
+    const buttons = form.querySelectorAll("button");
+    const body = new FormData(form);
+    body.set("option", event.submitter.value);
+    buttons.forEach((button) => (button.disabled = true));
+    status.textContent = "";
+
+    try {
+      const response = await fetch(form.action, {
+        method: "POST",
+        body,
+        headers: { Accept: "application/json" },
+      });
+      if (!response.ok) throw new Error(response.status);
+      const data = await response.json();
+      showResults(card, form, data);
+      status.textContent = data.message || "Oyunu kaydettik.";
+      status.focus({ preventScroll: true });
+    } catch (error) {
+      status.textContent = "Oyunu gönderemedik. Sayfayı yenileyip tekrar dene.";
+      buttons.forEach((button) => (button.disabled = false));
+    }
+  });
+})();

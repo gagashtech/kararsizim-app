@@ -7,7 +7,7 @@ Bu dosya projenin tek kaynağıdır. Claude Code her oturumda önce bunu okur, s
 - [x] Faz 1: İskelet ve kullanıcı modeli
 - [x] Faz 2: Üyelik
 - [x] Faz 3: Anket oluşturma ve listeleme
-- [ ] Faz 4: Oylama
+- [x] Faz 4: Oylama
 - [ ] Faz 5: Arayüz
 - [ ] Faz 6: Supabase ve Vercel ile yayına alma
 
@@ -246,6 +246,8 @@ Ayrı bir lint veya build adımı yoktur.
 - **`next` akışı:** view bağlama yalnızca doğrulanmış `next` değerini koyar; `base.html`, `accounts/_form.html` ve giriş/kayıt bağlantıları bunu taşır. Yeni yönlendirmelerde `RedirectURLMixin` kullan.
 - Misafire özel sayfalar `GuestOnlyMixin` kullanır (`accounts/views.py`).
 - URL'ler ad alanlıdır (`accounts:login`, `polls:home`); uygulamaların `urls.py` dosyaları köke bağlanır. Şablonlar uygulama içinde değil, kökteki `templates/` klasöründedir.
+- **Sonuç görünürlüğü tek yerdedir:** `polls/voting.py` içindeki `prepare_polls`, oy sayılarını yalnızca görme hakkı varsa nesnelere yazar; anket gösteren her view onu çağırmalıdır.
+- `static/js/app.js`, `templates/polls/_options.html` işaretlemesini JSON yanıtından yeniden kurar; biri değişirse diğeri de değişmelidir.
 - `str(user)` kullanıcı adını döndürür; e-posta sızmasın diye kullanıcıyı gösterirken bunu kullan.
 
 ---

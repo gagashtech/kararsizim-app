@@ -1,4 +1,4 @@
-<article class="card poll">
+<article class="card poll" id="anket-{{ poll.pk }}">
   <p class="poll-meta muted">
     <span class="user-name">{{ poll.owner.username }}</span>
     <time datetime="{{ poll.created_at|date:'c' }}">{% if poll.is_just_created %}az önce{% else %}{{ poll.created_at|timesince }} önce{% endif %}</time>
@@ -8,11 +8,17 @@
   {% else %}
     <h2 class="poll-question"><a href="{{ poll.get_absolute_url }}">{{ poll.question }}</a></h2>
   {% endif %}
-  <ol class="options">
-    {% for option in poll.options.all %}
-      <li class="option option-{{ option.position }}">{{ option.text }}</li>
-    {% endfor %}
-  </ol>
+  {% if poll.my_option_id %}
+    {% include "polls/_options.html" %}
+  {% else %}
+    <form method="post" action="{% url 'polls:vote' poll.pk %}" class="vote-form">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.get_full_path }}#anket-{{ poll.pk }}">
+      {% include "polls/_options.html" with can_vote=True %}
+    </form>
+  {% endif %}
+  <p class="poll-total muted"{% if not poll.show_results %} hidden{% endif %}>{% if poll.show_results %}Toplam {{ poll.total_votes }} oy{% endif %}</p>
+  <p class="poll-status" role="status" tabindex="-1"></p>
   {% if user.is_authenticated and poll.owner_id == user.pk %}
     <a class="nav-link danger" href="{% url 'polls:delete' poll.pk %}">Sil</a>
   {% endif %}
