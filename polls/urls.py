@@ -1,8 +1,12 @@
 from django.urls import path
-from django.views.generic import TemplateView
+
+from . import views
 
 app_name = "polls"
 
 urlpatterns = [
-    path("", TemplateView.as_view(template_name="polls/home.html"), name="home"),
+    path("", views.FeedView.as_view(), name="home"),
+    path("anket/yeni/", views.create_poll, name="create"),
+    path("anket/<int:pk>/", views.PollDetailView.as_view(), name="detail"),
+    path("anket/<int:pk>/sil/", views.delete_poll, name="delete"),
 ]

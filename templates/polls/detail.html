@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+
+{% block title %}{{ poll.question }} · Kararsızım{% endblock %}
+
+{% block content %}
+  {% include "polls/_card.html" with heading="h1" %}
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Anket oluştur · Kararsızım{% endblock %}
+
+{% block content %}
+  <section class="card">
+    <h1>Anket oluştur</h1>
+    <form method="post" class="form" novalidate>
+      {% csrf_token %}
+      <div class="field">
+        {{ form.question.label_tag }}
+        {{ form.question }}
+        {% for error in form.question.errors %}<p class="error">{{ error }}</p>{% endfor %}
+      </div>
+      <fieldset class="option-fields" data-max="5" data-min="2">
+        <legend>Seçenekler</legend>
+        {% for error in form.options.errors %}<p class="error" role="alert">{{ error }}</p>{% endfor %}
+        {% for value in form.option_values %}
+          <div class="field option-row">
+            <label for="id_option_{{ forloop.counter }}">Seçenek {{ forloop.counter }}</label>
+            <div class="option-input">
+              <input type="text" name="options" id="id_option_{{ forloop.counter }}" value="{{ value }}" maxlength="{{ option_max_length }}">
+              <button type="button" class="button-link remove-option" hidden>Kaldır</button>
+            </div>
+          </div>
+        {% endfor %}
+        <button type="button" class="button-link add-option" hidden>Seçenek ekle</button>
+      </fieldset>
+      <button type="submit" class="button">Yayınla</button>
+    </form>
+  </section>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{% static 'js/app.js' %}" defer></script>
+{% endblock %}

@@ -82,6 +82,8 @@ a {
 
 .user-nav {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   align-items: center;
   gap: 16px;
 }
@@ -120,7 +122,8 @@ a {
   font-weight: 600;
 }
 
-.field input {
+.field input,
+.field textarea {
   width: 100%;
   min-height: 44px;
   padding: 8px 12px;
@@ -160,4 +163,127 @@ p.error {
   font: inherit;
   font-weight: 600;
   cursor: pointer;
+}
+
+/* "hidden" özniteliği display kurallarına yenilmesin. */
+[hidden] {
+  display: none !important;
+}
+
+a.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+
+.button-danger {
+  background: var(--error);
+}
+
+.danger {
+  color: var(--error);
+}
+
+.poll,
+.pagination {
+  margin-top: 16px;
+}
+
+.poll-meta {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 12px;
+  font-size: 0.875rem;
+}
+
+.poll-question {
+  margin: 8px 0 12px;
+  font-size: 1.25rem;
+  overflow-wrap: anywhere;
+}
+
+.poll h1.poll-question {
+  font-size: 1.5rem;
+}
+
+.poll-question a {
+  color: var(--ink);
+}
+
+.options {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+
+.option-1 { background: var(--opt-1); }
+.option-2 { background: var(--opt-2); }
+.option-3 { background: var(--opt-3); }
+.option-4 { background: var(--opt-4); }
+.option-5 { background: var(--opt-5); }
+
+.option-fields {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.option-fields legend {
+  margin-bottom: 8px;
+  padding: 0;
+  font-weight: 600;
+}
+
+.option-input {
+  display: flex;
+  gap: 12px;
+}
+
+.option-input input {
+  flex: 1;
+  min-width: 0;
+}
+
+.add-option {
+  justify-self: start;
+}
+
+.pagination,
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+
+/* Menü 360 px'te tek satıra sığsın. */
+.user-nav {
+  gap: 12px;
+}
+
+.button-small {
+  padding: 8px 12px;
+  font-size: 0.875rem;
+}
+
+.user-nav .user-name {
+  max-width: 8em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }

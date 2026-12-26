@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block title %}Anketi sil · Kararsızım{% endblock %}
+
+{% block content %}
+  <section class="card">
+    <h1>Anketi sil</h1>
+    <p class="poll-question">“{{ poll.question }}”</p>
+    <p>Bu anketi silersen geri getiremezsin.</p>
+    <form method="post" class="actions">
+      {% csrf_token %}
+      <button type="submit" class="button button-danger">Evet, sil</button>
+      <a class="nav-link" href="{{ poll.get_absolute_url }}">Vazgeç</a>
+    </form>
+  </section>
+{% endblock %}

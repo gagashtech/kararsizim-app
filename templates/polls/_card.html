@@ -1,0 +1,19 @@
+<article class="card poll">
+  <p class="poll-meta muted">
+    <span class="user-name">{{ poll.owner.username }}</span>
+    <time datetime="{{ poll.created_at|date:'c' }}">{% if poll.is_just_created %}az önce{% else %}{{ poll.created_at|timesince }} önce{% endif %}</time>
+  </p>
+  {% if heading == "h1" %}
+    <h1 class="poll-question">{{ poll.question }}</h1>
+  {% else %}
+    <h2 class="poll-question"><a href="{{ poll.get_absolute_url }}">{{ poll.question }}</a></h2>
+  {% endif %}
+  <ol class="options">
+    {% for option in poll.options.all %}
+      <li class="option option-{{ option.position }}">{{ option.text }}</li>
+    {% endfor %}
+  </ol>
+  {% if user.is_authenticated and poll.owner_id == user.pk %}
+    <a class="nav-link danger" href="{% url 'polls:delete' poll.pk %}">Sil</a>
+  {% endif %}
+</article>

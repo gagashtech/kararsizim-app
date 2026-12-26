@@ -6,7 +6,7 @@ Bu dosya projenin tek kaynağıdır. Claude Code her oturumda önce bunu okur, s
 
 - [x] Faz 1: İskelet ve kullanıcı modeli
 - [x] Faz 2: Üyelik
-- [ ] Faz 3: Anket oluşturma ve listeleme
+- [x] Faz 3: Anket oluşturma ve listeleme
 - [ ] Faz 4: Oylama
 - [ ] Faz 5: Arayüz
 - [ ] Faz 6: Supabase ve Vercel ile yayına alma
