@@ -34,6 +34,21 @@ class CommentTests(TestCase):
         self.assertEqual(self.client.post(self.url, {"text": "selam"}).status_code, 302)
         self.assertFalse(Comment.objects.exists())
 
+    def test_reply_stays_under_the_main_comment(self):
+        self.client.force_login(self.user)
+        main = Comment.objects.create(poll=self.poll, user=self.user, text="ana")
+        self.client.post(self.url, {"text": "cevap", "parent": main.pk})
+        reply = Comment.objects.get(text="cevap")
+        self.client.post(self.url, {"text": "cevaba cevap", "parent": reply.pk})
+        self.assertEqual(main.replies.count(), 2)
+        self.assertContains(self.client.get(self.poll.get_absolute_url()), "cevaba cevap")
+
+    def test_cannot_reply_to_another_polls_comment(self):
+        self.client.force_login(self.user)
+        other = Comment.objects.create(poll=make_poll(self.user), user=self.user, text="başka")
+        self.assertEqual(self.client.post(self.url, {"text": "x", "parent": other.pk}).status_code, 404)
+        self.assertEqual(self.client.post(self.url, {"text": "x", "parent": "abc"}).status_code, 400)
+
     def test_empty_long_and_too_fast_are_rejected(self):
         self.client.force_login(self.user)
         for text in ("", "   ", "a" * 301):
@@ -146,6 +161,28 @@ class BotTests(TestCase):
         ensure_activity()
         self.assertTrue(Poll.objects.filter(pk=joined.pk).exists())
         self.assertFalse(Poll.objects.filter(pk__in=[p.pk for p in others]).exists())
+
+    @override_settings(BOTS_ENABLED=True)
+    def test_bots_answer_member_comment_once_and_after_a_delay(self):
+        ensure_activity()
+        poll = Poll.objects.first()
+        mine = Comment.objects.create(poll=poll, user=make_user("veli"), text="bence ilki")
+        ensure_activity()
+        self.assertFalse(mine.replies.exists())
+        Comment.objects.filter(pk=mine.pk).update(created_at=timezone.now() - timedelta(minutes=10))
+        ensure_activity()
+        ensure_activity()
+        self.assertEqual(mine.replies.filter(user__is_bot=True).count(), 1)
+
+    @override_settings(BOTS_ENABLED=True)
+    def test_activity_grows_with_time_and_is_not_repeated(self):
+        ensure_activity()
+        Poll.objects.update(duration_minutes=1440, created_at=timezone.now() - timedelta(hours=3))
+        ensure_activity()
+        counts = Vote.objects.count(), Comment.objects.count()
+        ensure_activity()
+        self.assertEqual((Vote.objects.count(), Comment.objects.count()), counts)
+        self.assertTrue(Comment.objects.filter(parent__isnull=False).exists())
 
     def test_topics_fit_the_models(self):
         for question, options, comments, _ in TOPICS:

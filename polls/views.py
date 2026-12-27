@@ -71,13 +71,17 @@ class PollDetailView(DetailView):
         return polls_for_display()
 
     def get_object(self, queryset=None):
+        ensure_activity()
         poll = super().get_object(queryset)
         prepare_polls([poll], self.request.user, read_guest_token(self.request))
         return poll
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context["comments"] = self.object.comments.select_related("user")
+        comments = list(self.object.comments.select_related("user"))
+        for comment in comments:
+            comment.thread = [c for c in comments if c.parent_id == comment.pk]
+        context["comments"] = [c for c in comments if c.parent_id is None]
         context["comment_form"] = CommentForm()
         return context
 
@@ -87,12 +91,19 @@ class PollDetailView(DetailView):
 def add_comment(request, pk):
     poll = get_object_or_404(Poll, pk=pk)
     form = CommentForm(request.POST)
+    parent = None
+    if parent_id := request.POST.get("parent", ""):
+        if not parent_id.isdecimal():
+            return HttpResponseBadRequest("Geçersiz yorum.")
+        parent = get_object_or_404(poll.comments, pk=parent_id)
     recent = Comment.objects.filter(user=request.user, created_at__gt=timezone.now() - timedelta(minutes=1))
     if recent.count() >= COMMENTS_PER_MINUTE:
         messages.info(request, TOO_FAST)
     elif form.is_valid():
         comment = form.save(commit=False)
         comment.poll, comment.user = poll, request.user
+        if parent:
+            comment.parent_id = parent.parent_id or parent.pk
         comment.save()
     else:
         messages.info(request, "Yorum boş olamaz ve en fazla 300 karakter olabilir.")

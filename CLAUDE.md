@@ -40,8 +40,8 @@ Bunlar proje sahibinin açıkça belirtmediği, prototip için seçilmiş davran
 | Sonuçlar | Oy verince görünür. Anket sahibi kendi anketinin sonucunu oy vermeden de görür. Süresi dolan anketin sonucu herkese açıktır |
 | Kendi anketine oy verme | Serbest |
 | Anket süresi | Soran seçer: 15 dakika, 1 saat (varsayılan) veya 1 gün (`DURATIONS`, `polls/models.py`). Süre dolunca oy verilemez, yorum yazılabilir |
-| Yorumlar | Herkes okur, yalnızca üyeler yazar. Yazan kendi yorumunu, yönetici her yorumu silebilir |
-| Botlar | `BOTS_ENABLED=True` iken `polls/bots.py` açık bot anketi 4'ün altına inince yenilerini ekler. Arayüzde her zaman "bot" etiketi taşırlar, gerçek üyelerin anketlerine dokunmazlar, siyaset ve acı olay konuları yoktur |
+| Yorumlar | Herkes okur, yalnızca üyeler yazar ve cevaplar (tek seviye). Ana yorum silinirse cevapları da silinir. Yazan kendi yorumunu, yönetici her yorumu silebilir |
+| Botlar | `BOTS_ENABLED=True` iken `polls/bots.py` açık bot anketi 8'in altına inince yenilerini ekler (güncel film, dizi, müzik konularının son geçerlilik tarihi vardır; liste elle yenilenir). Arayüzde her zaman "bot" etiketi taşırlar, gerçek üyelerin anketlerine dokunmazlar, bot anketlerinde zamanla oy verir, yorum yazar ve üyelerin yorumlarına cevap verirler (cevaplar hazır cümlelerdir, ücretli yapay zekâ servisi kullanılmaz; arka plan süreci yoktur, ziyaret anında tamamlanır), siyaset ve acı olay konuları yoktur |
 | Sınırlar | 15 dakikada 5 hatalı giriş (`accounts/backends.py`), saatte 10 anket, dakikada 5 yorum |
 | Anketi düzenleme | Yok, çünkü verilmiş oyların anlamı değişir |
 | Anketi silme | Sadece sahibi, onay adımıyla |

@@ -475,6 +475,41 @@ button.option.has-results:hover,
   white-space: pre-line;
 }
 
+.replies {
+  margin-left: 8px;
+  padding-left: 12px;
+  border-left: 2px solid var(--line);
+}
+
+.replies li:last-child {
+  border-bottom: 0;
+}
+
+.comment-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  column-gap: 20px;
+}
+
+.reply summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--primary);
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+
+.reply summary::-webkit-details-marker {
+  display: none;
+}
+
+.reply[open] {
+  flex-basis: 100%;
+}
+
 /* Formlar */
 .form {
   display: grid;

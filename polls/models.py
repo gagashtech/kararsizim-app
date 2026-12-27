@@ -129,6 +129,10 @@ class Comment(models.Model):
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="comments", verbose_name="üye"
     )
     text = models.CharField("yorum", max_length=300)
+    # Tek seviye: cevaba verilen cevap da aynı ana yorumun altında durur.
+    parent = models.ForeignKey(
+        "self", on_delete=models.CASCADE, null=True, blank=True, related_name="replies", verbose_name="cevaplanan"
+    )
     created_at = models.DateTimeField("yazılma", auto_now_add=True)
 
     class Meta:
