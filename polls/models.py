@@ -9,7 +9,17 @@ from django.utils import timezone
 
 MIN_OPTIONS = 2
 MAX_OPTIONS = 5
-POLL_LIFETIME = timedelta(minutes=60)
+DURATIONS = [(15, "15 dakika"), (60, "1 saat"), (1440, "1 gün")]
+DEFAULT_DURATION = 60
+
+
+def open_filter():
+    """Süresi dolmamış anketler. Süre seçenekleri az olduğu için her biri ayrı koşul."""
+    now = timezone.now()
+    condition = models.Q()
+    for minutes, _ in DURATIONS:
+        condition |= models.Q(duration_minutes=minutes, created_at__gt=now - timedelta(minutes=minutes))
+    return condition
 
 
 class Poll(models.Model):
@@ -21,6 +31,9 @@ class Poll(models.Model):
     )
     question = models.CharField("soru", max_length=160, validators=[MinLengthValidator(5)])
     created_at = models.DateTimeField("oluşturulma", auto_now_add=True, db_index=True)
+    duration_minutes = models.PositiveSmallIntegerField(
+        "süre", choices=DURATIONS, default=DEFAULT_DURATION, db_default=DEFAULT_DURATION
+    )
 
     class Meta:
         ordering = ["-created_at", "-id"]
@@ -38,13 +51,17 @@ class Poll(models.Model):
         return timezone.now() - self.created_at < timedelta(minutes=1)
 
     @property
-    def is_open(self):
-        return timezone.now() < self.created_at + POLL_LIFETIME
+    def closes_at(self):
+        return self.created_at + timedelta(minutes=self.duration_minutes)
 
     @property
-    def minutes_left(self):
-        left = self.created_at + POLL_LIFETIME - timezone.now()
-        return max(0, math.ceil(left.total_seconds() / 60))
+    def is_open(self):
+        return timezone.now() < self.closes_at
+
+    @property
+    def time_left(self):
+        minutes = max(0, math.ceil((self.closes_at - timezone.now()).total_seconds() / 60))
+        return f"{minutes} dk kaldı" if minutes <= 60 else f"{math.ceil(minutes / 60)} saat kaldı"
 
 
 class Option(models.Model):
@@ -104,3 +121,20 @@ class Vote(models.Model):
                 name="vote_user_xor_guest",
             ),
         ]
+
+
+class Comment(models.Model):
+    poll = models.ForeignKey(Poll, on_delete=models.CASCADE, related_name="comments", verbose_name="anket")
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="comments", verbose_name="üye"
+    )
+    text = models.CharField("yorum", max_length=300)
+    created_at = models.DateTimeField("yazılma", auto_now_add=True)
+
+    class Meta:
+        ordering = ["created_at", "id"]
+        verbose_name = "yorum"
+        verbose_name_plural = "yorumlar"
+
+    def __str__(self):
+        return self.text[:50]

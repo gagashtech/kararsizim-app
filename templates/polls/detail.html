@@ -4,4 +4,39 @@
 
 {% block content %}
   {% include "polls/_card.html" with heading="h1" %}
+  <section class="card poll" id="yorumlar" aria-labelledby="yorum-baslik">
+    <h2 id="yorum-baslik" class="comments-title">Yorumlar ({{ poll.comment_count }})</h2>
+    <ul class="comments">
+      {% for comment in comments %}
+        <li>
+          <p class="poll-meta muted">
+            <span class="user-name">{{ comment.user.username }}</span>
+            {% if comment.user.is_bot %}<span class="bot-tag">bot</span>{% endif %}
+            <time datetime="{{ comment.created_at|date:'c' }}">{{ comment.created_at|timesince }} önce</time>
+          </p>
+          <p class="comment-text">{{ comment.text }}</p>
+          {% if user.is_authenticated and comment.user_id == user.pk %}
+            <form method="post" action="{% url 'polls:delete_comment' comment.pk %}">
+              {% csrf_token %}
+              <button type="submit" class="button-link danger">Yorumu sil</button>
+            </form>
+          {% endif %}
+        </li>
+      {% empty %}
+        <li class="muted">Henüz yorum yok.</li>
+      {% endfor %}
+    </ul>
+    {% if user.is_authenticated %}
+      <form method="post" action="{% url 'polls:comment' poll.pk %}" class="form">
+        {% csrf_token %}
+        <div class="field">
+          <label for="{{ comment_form.text.id_for_label }}">{{ comment_form.text.label }}</label>
+          {{ comment_form.text }}
+        </div>
+        <button type="submit" class="button">Gönder</button>
+      </form>
+    {% else %}
+      <p class="muted"><a href="{% url 'accounts:login' %}?next={{ poll.get_absolute_url|urlencode }}">Yorum yazmak için giriş yap</a></p>
+    {% endif %}
+  </section>
 {% endblock %}

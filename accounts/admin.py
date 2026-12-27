@@ -23,7 +23,7 @@ class UserEditForm(UserChangeForm):
 class UserAdmin(DjangoUserAdmin):
     add_form = UserCreateForm
     form = UserEditForm
-    list_display = ("username", "email", "is_staff", "date_joined")
+    list_display = ("username", "email", "is_staff", "is_bot", "date_joined")
     search_fields = ("username", "email")
     ordering = ("-date_joined",)
     fieldsets = (

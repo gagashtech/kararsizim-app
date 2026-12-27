@@ -91,6 +91,7 @@ a {
 
 .brand {
   display: inline-flex;
+  gap: 8px;
   align-items: center;
   min-height: 48px;
   color: var(--ink);
@@ -256,6 +257,10 @@ a {
   color: #FFFFFF;
 }
 
+.tabs + .empty {
+  margin-top: 16px;
+}
+
 /* Anket kartı */
 .poll,
 .pagination {
@@ -290,10 +295,6 @@ a {
   padding: 9px 0; /* dokunma alanı en az 44 px */
   color: var(--ink);
   text-decoration: none;
-}
-
-.poll-question a:hover {
-  text-decoration: underline;
 }
 
 .options {
@@ -437,6 +438,47 @@ button.option.has-results:hover,
   justify-content: flex-start;
 }
 
+/* Bot etiketi, kart eylemleri, yorumlar */
+.bot-tag {
+  padding: 0 8px;
+  border: 1px solid var(--muted);
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.poll-actions {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 20px;
+}
+
+.poll-actions .button-link {
+  text-decoration: none;
+}
+
+.comments-title {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.comments {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.comments li {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.comment-text {
+  margin: 4px 0 0;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
 /* Formlar */
 .form {
   display: grid;
@@ -451,7 +493,8 @@ button.option.has-results:hover,
 }
 
 .field input,
-.field textarea {
+.field textarea,
+.field select {
   width: 100%;
   min-height: 48px;
   padding: 10px 14px;

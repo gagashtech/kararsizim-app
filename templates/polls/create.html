@@ -5,9 +5,9 @@
 {% block content %}
   <section class="card">
     <h1>Anket oluştur</h1>
-    <p class="muted">Anketin 60 dakika açık kalır.</p>
     <form method="post" class="form" novalidate>
       {% csrf_token %}
+      {% for error in form.non_field_errors %}<p class="error" role="alert">{{ error }}</p>{% endfor %}
       <div class="field">
         <label for="{{ form.question.id_for_label }}">{{ form.question.label }}</label>
         {{ form.question }}
@@ -27,6 +27,11 @@
         {% endfor %}
         <button type="button" class="button-link add-option" hidden>Seçenek ekle</button>
       </fieldset>
+      <div class="field">
+        <label for="{{ form.duration_minutes.id_for_label }}">{{ form.duration_minutes.label }}</label>
+        {{ form.duration_minutes }}
+        {% for error in form.duration_minutes.errors %}<p class="error">{{ error }}</p>{% endfor %}
+      </div>
       <button type="submit" class="button">Yayınla</button>
     </form>
   </section>

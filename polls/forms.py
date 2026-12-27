@@ -2,7 +2,7 @@ import unicodedata
 
 from django import forms
 
-from .models import MAX_OPTIONS, MIN_OPTIONS, Option, Poll
+from .models import DEFAULT_DURATION, DURATIONS, MAX_OPTIONS, MIN_OPTIONS, Comment, Option, Poll
 
 OPTION_MAX_LENGTH = Option._meta.get_field("text").max_length
 
@@ -40,13 +40,29 @@ class OptionListField(forms.Field):
 
 class PollForm(forms.ModelForm):
     options = OptionListField(label="Seçenekler")
+    duration_minutes = forms.TypedChoiceField(
+        label="Anket ne kadar açık kalsın?",
+        choices=DURATIONS,
+        coerce=int,
+        initial=DEFAULT_DURATION,
+        required=False,
+        empty_value=DEFAULT_DURATION,
+    )
 
     class Meta:
         model = Poll
-        fields = ("question",)
+        fields = ("question", "duration_minutes")
         labels = {"question": "Neye karar veremiyorsun?"}
 
     def option_values(self):
         """Şablon için: yazılanlar korunur, en az MAX_OPTIONS kutu olur."""
         values = list(self["options"].value() or [])
         return values + [""] * (MAX_OPTIONS - len(values))
+
+
+class CommentForm(forms.ModelForm):
+    class Meta:
+        model = Comment
+        fields = ("text",)
+        labels = {"text": "Yorumun"}
+        widgets = {"text": forms.Textarea(attrs={"rows": 3})}

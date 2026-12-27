@@ -12,6 +12,7 @@ Bu dosya projenin tek kaynağıdır. Claude Code her oturumda önce bunu okur, s
 - [x] Faz 6: Supabase veritabanı
 - [x] Faz 7: Vercel ile yayına alma
 - [x] Faz 8: 60 dakikalık anket süresi ve Yeni / Popüler / Kapananlar sekmeleri
+- [x] Faz 9: Yorumlar, süre seçimi, paylaşma, etiketli botlar ve güvenlik sınırları
 
 ## 1. Proje özeti
 
@@ -38,7 +39,10 @@ Bunlar proje sahibinin açıkça belirtmediği, prototip için seçilmiş davran
 | Oy değiştirme | Yok, verilen oy kesindir |
 | Sonuçlar | Oy verince görünür. Anket sahibi kendi anketinin sonucunu oy vermeden de görür. Süresi dolan anketin sonucu herkese açıktır |
 | Kendi anketine oy verme | Serbest |
-| Anket süresi | 60 dakika (`POLL_LIFETIME`, `polls/models.py`). Süre dolunca oy verilemez |
+| Anket süresi | Soran seçer: 15 dakika, 1 saat (varsayılan) veya 1 gün (`DURATIONS`, `polls/models.py`). Süre dolunca oy verilemez, yorum yazılabilir |
+| Yorumlar | Herkes okur, yalnızca üyeler yazar. Yazan kendi yorumunu, yönetici her yorumu silebilir |
+| Botlar | `BOTS_ENABLED=True` iken `polls/bots.py` açık bot anketi 4'ün altına inince yenilerini ekler. Arayüzde her zaman "bot" etiketi taşırlar, gerçek üyelerin anketlerine dokunmazlar, siyaset ve acı olay konuları yoktur |
+| Sınırlar | 15 dakikada 5 hatalı giriş (`accounts/backends.py`), saatte 10 anket, dakikada 5 yorum |
 | Anketi düzenleme | Yok, çünkü verilmiş oyların anlamı değişir |
 | Anketi silme | Sadece sahibi, onay adımıyla |
 | Sıralama | Yeni: en yeni üstte. Popüler: en çok oy alan açık anket üstte (sayılar gösterilmez). Kapananlar: en yeni üstte. Sayfa başına 20 anket |
@@ -46,7 +50,7 @@ Bunlar proje sahibinin açıkça belirtmediği, prototip için seçilmiş davran
 
 ### Prototipte yok
 
-Yorum, beğeni, bildirim, profil sayfası, kategori, arama, görsel yükleme, sosyal medya ile giriş, e-posta doğrulama, parola sıfırlama, canlı güncellenen sonuçlar, mobil uygulama. Bunlar için kod, model alanı veya boş altyapı ekleme.
+Beğeni, bildirim, profil sayfası, kategori, arama, görsel yükleme, sosyal medya ile giriş, e-posta doğrulama, parola sıfırlama, canlı güncellenen sonuçlar, mobil uygulama. Bunlar için kod, model alanı veya boş altyapı ekleme.
 
 ## 2. Teknolojiler
 
@@ -459,4 +463,4 @@ Siteyi geniş kitleye duyurmadan önce ele alınacaklar:
 3. Kayıt ve oylamada istek sınırlama, bot koruması
 4. Gizlilik metni, çerez bilgilendirmesi ve hesap silme (KVKK)
 
-Kullanıcı ilgisine göre eklenebilecekler: kategoriler, arama, paylaşma düğmesi, anket sahibinin süre seçmesi, yorumlar.
+Kullanıcı ilgisine göre eklenebilecekler: kategoriler, arama.

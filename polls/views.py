@@ -1,9 +1,11 @@
 import uuid
+from datetime import timedelta
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
-from django.db.models import Count, Prefetch
+from django.db.models import Count, OuterRef, Prefetch, Subquery
+from django.db.models.functions import Coalesce
 from django.http import HttpResponseBadRequest, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
@@ -11,19 +13,28 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 from django.views.generic import DetailView, ListView
 
-from .forms import OPTION_MAX_LENGTH, PollForm
-from .models import POLL_LIFETIME, Option, Poll
+from .bots import ensure_activity
+from .forms import OPTION_MAX_LENGTH, CommentForm, PollForm
+from .models import Comment, Option, Poll, open_filter
 from .voting import cast_vote, prepare_polls, read_guest_token, set_guest_cookie
 
 ALREADY_VOTED = "Bu ankete zaten oy verdin."
 CLOSED = "Bu anketin süresi doldu."
+TOO_FAST = "Çok hızlı gidiyorsun. Biraz bekleyip tekrar dene."
+POLLS_PER_HOUR = 10
+COMMENTS_PER_MINUTE = 5
 
 
 def polls_for_display():
     # Sorgu sayısı anket sayısıyla artmasın.
     # Gruplu sorguda Meta.ordering uygulanmadığı için sıra açıkça verilir.
     options = Option.objects.annotate(vote_count=Count("votes")).order_by("position")
-    return Poll.objects.select_related("owner").prefetch_related(Prefetch("options", queryset=options))
+    comments = Comment.objects.filter(poll=OuterRef("pk")).order_by().values("poll").annotate(total=Count("pk"))
+    return (
+        Poll.objects.select_related("owner")
+        .annotate(comment_count=Coalesce(Subquery(comments.values("total")), 0))
+        .prefetch_related(Prefetch("options", queryset=options))
+    )
 
 
 class FeedView(ListView):
@@ -33,11 +44,12 @@ class FeedView(ListView):
     tab = "new"  # "new", "popular" veya "closed"
 
     def get_queryset(self):
-        polls = polls_for_display()
-        cutoff = timezone.now() - POLL_LIFETIME
+        ensure_activity()
+        # Gruplu sorguda Meta.ordering uygulanmadığı için sıra açıkça verilir.
+        polls = polls_for_display().order_by("-created_at", "-id")
         if self.tab == "closed":
-            return polls.filter(created_at__lte=cutoff)
-        polls = polls.filter(created_at__gt=cutoff)
+            return polls.exclude(open_filter())
+        polls = polls.filter(open_filter())
         if self.tab == "popular":
             polls = polls.annotate(popularity=Count("votes")).order_by("-popularity", "-created_at", "-id")
         return polls
@@ -62,6 +74,38 @@ class PollDetailView(DetailView):
         poll = super().get_object(queryset)
         prepare_polls([poll], self.request.user, read_guest_token(self.request))
         return poll
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["comments"] = self.object.comments.select_related("user")
+        context["comment_form"] = CommentForm()
+        return context
+
+
+@require_POST
+@login_required
+def add_comment(request, pk):
+    poll = get_object_or_404(Poll, pk=pk)
+    form = CommentForm(request.POST)
+    recent = Comment.objects.filter(user=request.user, created_at__gt=timezone.now() - timedelta(minutes=1))
+    if recent.count() >= COMMENTS_PER_MINUTE:
+        messages.info(request, TOO_FAST)
+    elif form.is_valid():
+        comment = form.save(commit=False)
+        comment.poll, comment.user = poll, request.user
+        comment.save()
+    else:
+        messages.info(request, "Yorum boş olamaz ve en fazla 300 karakter olabilir.")
+    return redirect(poll.get_absolute_url() + "#yorumlar")
+
+
+@require_POST
+@login_required
+def delete_comment(request, pk):
+    comment = get_object_or_404(Comment, pk=pk, user=request.user)
+    poll = comment.poll
+    comment.delete()
+    return redirect(poll.get_absolute_url() + "#yorumlar")
 
 
 @require_POST
@@ -123,6 +167,10 @@ def results_response(request, pk, guest_token, message):
 @login_required
 def create_poll(request):
     form = PollForm(request.POST if request.method == "POST" else None)
+    if form.is_valid():
+        hour_ago = timezone.now() - timedelta(hours=1)
+        if Poll.objects.filter(owner=request.user, created_at__gt=hour_ago).count() >= POLLS_PER_HOUR:
+            form.add_error(None, TOO_FAST)
     if form.is_valid():
         with transaction.atomic():
             poll = form.save(commit=False)

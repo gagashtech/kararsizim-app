@@ -68,6 +68,10 @@ DATABASES = {"default": database_config(os.environ.get("DATABASE_URL"), BASE_DIR
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 AUTH_USER_MODEL = "accounts.User"
+AUTHENTICATION_BACKENDS = ["accounts.backends.ThrottledBackend"]
+
+# Etiketli bot hesaplarının anket, oy ve yorum üretmesi.
+BOTS_ENABLED = os.environ.get("BOTS_ENABLED", "False") == "True"
 
 LOGIN_URL = "accounts:login"
 LOGIN_REDIRECT_URL = "polls:home"

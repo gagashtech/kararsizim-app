@@ -1,8 +1,9 @@
 <article class="card poll" id="anket-{{ poll.pk }}">
   <p class="poll-meta muted">
     <span class="user-name">{{ poll.owner.username }}</span>
+    {% if poll.owner.is_bot %}<span class="bot-tag">bot</span>{% endif %}
     <time datetime="{{ poll.created_at|date:'c' }}">{% if poll.is_just_created %}az önce{% else %}{{ poll.created_at|timesince }} önce{% endif %}</time>
-    <span class="poll-left">{% if poll.is_open %}{{ poll.minutes_left }} dk kaldı{% else %}Süresi doldu{% endif %}</span>
+    <span class="poll-left">{% if poll.is_open %}{{ poll.time_left }}{% else %}Süresi doldu{% endif %}</span>
   </p>
   {% if heading == "h1" %}
     <h1 class="poll-question">{{ poll.question }}</h1>
@@ -20,7 +21,11 @@
   {% endif %}
   <p class="poll-total muted"{% if not poll.show_results %} hidden{% endif %}>{% if poll.show_results %}Toplam {{ poll.total_votes }} oy{% endif %}</p>
   <p class="poll-status" role="status" tabindex="-1"></p>
-  {% if user.is_authenticated and poll.owner_id == user.pk %}
-    <a class="nav-link danger" href="{% url 'polls:delete' poll.pk %}">Sil</a>
-  {% endif %}
+  <div class="poll-actions">
+    {% if heading != "h1" %}<a class="nav-link" href="{{ poll.get_absolute_url }}#yorumlar">Yorumlar ({{ poll.comment_count }})</a>{% endif %}
+    <button type="button" class="button-link share" data-url="{{ poll.get_absolute_url }}" data-title="{{ poll.question }}" hidden>Paylaş</button>
+    {% if user.is_authenticated and poll.owner_id == user.pk %}
+      <a class="nav-link danger" href="{% url 'polls:delete' poll.pk %}">Sil</a>
+    {% endif %}
+  </div>
 </article>

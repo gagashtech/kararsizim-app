@@ -51,6 +51,27 @@
   refresh();
 })();
 
+// Paylaş: telefonda paylaşım menüsü, diğerlerinde bağlantıyı kopyalar.
+(function () {
+  if (!navigator.share && !navigator.clipboard) return;
+  document.querySelectorAll(".share").forEach((button) => {
+    button.hidden = false;
+    button.addEventListener("click", async () => {
+      const url = new URL(button.dataset.url, location.origin).href;
+      try {
+        if (navigator.share) {
+          await navigator.share({ title: button.dataset.title, url });
+        } else {
+          await navigator.clipboard.writeText(url);
+          button.closest(".poll").querySelector(".poll-status").textContent = "Bağlantı kopyalandı.";
+        }
+      } catch (error) {
+        // Paylaşım penceresi kapatıldı; yapılacak bir şey yok.
+      }
+    });
+  });
+})();
+
 // Sayfa yenilenmeden oylama. JavaScript yoksa form normal şekilde gönderilir.
 (function () {
   function element(tag, className, text) {

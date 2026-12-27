@@ -12,4 +12,6 @@ urlpatterns = [
     path("anket/<int:pk>/", views.PollDetailView.as_view(), name="detail"),
     path("anket/<int:pk>/oy/", views.vote, name="vote"),
     path("anket/<int:pk>/sil/", views.delete_poll, name="delete"),
+    path("anket/<int:pk>/yorum/", views.add_comment, name="comment"),
+    path("yorum/<int:pk>/sil/", views.delete_comment, name="delete_comment"),
 ]

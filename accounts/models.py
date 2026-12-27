@@ -1,6 +1,7 @@
 from django.contrib.auth.base_user import BaseUserManager
 from django.contrib.auth.models import AbstractUser
 from django.core.validators import RegexValidator
+from django.db import models
 
 from .fields import LowercaseCharField, LowercaseEmailField
 
@@ -50,6 +51,8 @@ class User(AbstractUser):
         error_messages={"unique": "Bu kullanıcı adı alınmış."},
     )
 
+    is_bot = models.BooleanField("bot", default=False, db_default=False)
+
     USERNAME_FIELD = "email"
     REQUIRED_FIELDS = ["username"]
 
@@ -58,3 +61,10 @@ class User(AbstractUser):
     def __str__(self):
         # E-posta sızmasın diye her yerde kullanıcı adı gösterilir.
         return self.username
+
+
+class LoginFailure(models.Model):
+    """Parola tahminini yavaşlatmak için hatalı giriş kayıtları."""
+
+    email = models.CharField(max_length=254, db_index=True)
+    created_at = models.DateTimeField(auto_now_add=True)
