@@ -13,6 +13,25 @@ Bu dosya projenin tek kaynağıdır. Claude Code her oturumda önce bunu okur, s
 - [x] Faz 7: Vercel ile yayına alma
 - [x] Faz 8: 60 dakikalık anket süresi ve Yeni / Popüler / Kapananlar sekmeleri
 - [x] Faz 9: Yorumlar, süre seçimi, paylaşma, etiketli botlar ve güvenlik sınırları
+- [x] Faz 10: Yorumlara cevap, zamanla konuşan botlar, güncel konular, alt çizgisiz bağlantılar
+
+### Şu anki hal (27 Aralık 2026)
+
+Fazların hepsi yayında: https://kararsizim-anket.vercel.app (`kararsizim.vercel.app` başkasına aittir).
+
+- **Kod:** https://github.com/gagashtech/kararsizim-app (herkese açık, `origin`). `main` dalına push edince Vercel kendiliğinden yayınlar. Eski `gagashtech/Kararsizim` (`eski`) gizli kalır, ona push edilmez.
+- **Depo herkese açıktır:** parola, anahtar, bağlantı adresi veya kişisel e-posta commit edilmez.
+- **Vercel ayarları (Production):** `SECRET_KEY`, `DEBUG`, `DATABASE_URL`, `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS`, `BOTS_ENABLED=True`.
+- **Supabase:** tüm tablolarda RLS açık ve politika yok (Django tablo sahibi olarak bağlanır). Yeni tablo eklenirse RLS de açılmalıdır.
+- **Migration:** canlı veritabanına yayından **önce**, kullanıcı kendi Terminal'inden session pooler (5432) adresiyle uygular; parola sohbete yazılmaz.
+- **Yönetici hesabı** açıldı; uygunsuz anket ve yorumlar `/admin/` üzerinden silinir.
+- **Ücret:** proje sahibi ek ücretli servis istemiyor. Yapay zekâ API'si denendi ve kaldırıldı; botlar hazır cümle kullanır.
+
+### Açık kalanlar
+
+- Bot konuları elle yenilenir ("konuları yenile"). Tarihli konular `polls/bots.py` içinde en geç 15 Şubat 2027'de biter. Güncel bilgi internetten doğrulanır; gerçek kişiler hakkında dedikodu eklenmez.
+- İsteğe bağlı: parola sıfırlama, gizlilik metni ve hesap silme (KVKK), kayıtta bot koruması, Vercel'de `SECRET_KEY` ve `DATABASE_URL` ayarlarını yalnızca Production'a sınırlamak.
+- "Şablon" isteğinin ne olduğu netleşmedi; yapılmadan önce sorulur.
 
 ## 1. Proje özeti
 
@@ -122,6 +141,17 @@ kararsizim/
 | `poll` | `Poll` FK, `CASCADE`, `related_name="options"` |
 | `text` | 1-60 karakter |
 | `position` | 1-5, `(poll, position)` benzersiz |
+
+### `polls.Comment`
+
+| Alan | Kural |
+|---|---|
+| `poll`, `user` | FK, `CASCADE` |
+| `text` | En fazla 300 karakter |
+| `parent` | Boş olabilir, tek seviye cevap, `CASCADE` |
+| `created_at` | Otomatik |
+
+Ayrıca `Poll.duration_minutes`, `User.is_bot` ve hatalı girişleri sayan `accounts.LoginFailure` vardır.
 
 ### `polls.Vote`
 
@@ -460,7 +490,7 @@ Siteyi geniş kitleye duyurmadan önce ele alınacaklar:
 
 1. Parola sıfırlama ve e-posta doğrulama (e-posta servisi gerekir)
 2. Şikayet etme düğmesi ve içerik kuralları
-3. Kayıt ve oylamada istek sınırlama, bot koruması
+3. Kayıt ve oylamada istek sınırlama, bot koruması (giriş, anket ve yorum sınırları yapıldı)
 4. Gizlilik metni, çerez bilgilendirmesi ve hesap silme (KVKK)
 
 Kullanıcı ilgisine göre eklenebilecekler: kategoriler, arama.
