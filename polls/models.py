@@ -1,3 +1,4 @@
+import math
 from datetime import timedelta
 
 from django.conf import settings
@@ -8,6 +9,7 @@ from django.utils import timezone
 
 MIN_OPTIONS = 2
 MAX_OPTIONS = 5
+POLL_LIFETIME = timedelta(minutes=60)
 
 
 class Poll(models.Model):
@@ -34,6 +36,15 @@ class Poll(models.Model):
     @property
     def is_just_created(self):
         return timezone.now() - self.created_at < timedelta(minutes=1)
+
+    @property
+    def is_open(self):
+        return timezone.now() < self.created_at + POLL_LIFETIME
+
+    @property
+    def minutes_left(self):
+        left = self.created_at + POLL_LIFETIME - timezone.now()
+        return max(0, math.ceil(left.total_seconds() / 60))
 
 
 class Option(models.Model):

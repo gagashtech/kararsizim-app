@@ -6,15 +6,17 @@ from django.db import transaction
 from django.db.models import Count, Prefetch
 from django.http import HttpResponseBadRequest, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 from django.views.generic import DetailView, ListView
 
 from .forms import OPTION_MAX_LENGTH, PollForm
-from .models import Option, Poll
+from .models import POLL_LIFETIME, Option, Poll
 from .voting import cast_vote, prepare_polls, read_guest_token, set_guest_cookie
 
 ALREADY_VOTED = "Bu ankete zaten oy verdin."
+CLOSED = "Bu anketin süresi doldu."
 
 
 def polls_for_display():
@@ -28,13 +30,24 @@ class FeedView(ListView):
     template_name = "polls/home.html"
     context_object_name = "polls"
     paginate_by = 20
+    tab = "new"  # "new", "popular" veya "closed"
 
     def get_queryset(self):
-        return polls_for_display()
+        polls = polls_for_display()
+        cutoff = timezone.now() - POLL_LIFETIME
+        if self.tab == "closed":
+            return polls.filter(created_at__lte=cutoff)
+        polls = polls.filter(created_at__gt=cutoff)
+        if self.tab == "popular":
+            polls = polls.annotate(popularity=Count("votes")).order_by("-popularity", "-created_at", "-id")
+        return polls
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         prepare_polls(context["polls"], self.request.user, read_guest_token(self.request))
+        context["tab"] = self.tab
+        if not context["polls"]:
+            context["no_polls_at_all"] = not Poll.objects.exists()
         return context
 
 
@@ -63,14 +76,18 @@ def vote(request, pk):
             return JsonResponse({"message": message}, status=400)
         return HttpResponseBadRequest(message)
 
+    is_open = poll.is_open
     user, token, new_token = None, None, False
     if request.user.is_authenticated:
         user = request.user
     else:
         token = read_guest_token(request)
-        if token is None:
+        if token is None and is_open:
             token, new_token = uuid.uuid4(), True
-    message = "" if cast_vote(option, user=user, guest_token=token) else ALREADY_VOTED
+    if not is_open:
+        message = CLOSED
+    else:
+        message = "" if cast_vote(option, user=user, guest_token=token) else ALREADY_VOTED
 
     if wants_json:
         response = results_response(request, pk, token, message)
@@ -91,7 +108,7 @@ def vote(request, pk):
 def results_response(request, pk, guest_token, message):
     poll = polls_for_display().get(pk=pk)
     prepare_polls([poll], request.user, guest_token)
-    data = {"message": message}
+    data = {"message": message, "closed": not poll.is_open}
     if poll.show_results:
         data.update(
             total=poll.total_votes,

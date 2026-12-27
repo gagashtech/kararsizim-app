@@ -152,6 +152,7 @@ class VoteRequestTests(VotingTestCase):
         response = self.vote(headers=JSON)
         expected = {
             "message": "",
+            "closed": False,
             "total": 1,
             "chosen": self.first.pk,
             "options": [

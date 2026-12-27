@@ -66,8 +66,10 @@ def prepare_polls(polls, user, guest_token):
 
     for poll in polls:
         poll.my_option_id = chosen.get(poll.pk)
-        poll.show_results = poll.my_option_id is not None or (
-            user.is_authenticated and poll.owner_id == user.pk
+        poll.show_results = (
+            poll.my_option_id is not None
+            or not poll.is_open  # süresi dolan anketin sonucu herkese açık
+            or (user.is_authenticated and poll.owner_id == user.pk)
         )
         if not poll.show_results:
             continue

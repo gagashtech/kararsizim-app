@@ -84,6 +84,7 @@
     const total = card.querySelector(".poll-total");
     total.textContent = "Toplam " + data.total + " oy";
     total.hidden = false;
+    if (data.closed) card.querySelector(".poll-left").textContent = "Süresi doldu";
   }
 
   document.addEventListener("submit", async (event) => {

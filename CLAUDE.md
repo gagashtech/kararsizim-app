@@ -11,6 +11,7 @@ Bu dosya projenin tek kaynağıdır. Claude Code her oturumda önce bunu okur, s
 - [x] Faz 5: Arayüz
 - [x] Faz 6: Supabase veritabanı
 - [x] Faz 7: Vercel ile yayına alma
+- [x] Faz 8: 60 dakikalık anket süresi ve Yeni / Popüler / Kapananlar sekmeleri
 
 ## 1. Proje özeti
 
@@ -35,12 +36,12 @@ Bunlar proje sahibinin açıkça belirtmediği, prototip için seçilmiş davran
 |---|---|
 | Oy hakkı | Her ankette kişi başı 1 oy, tek seçenek |
 | Oy değiştirme | Yok, verilen oy kesindir |
-| Sonuçlar | Oy verince görünür. Anket sahibi kendi anketinin sonucunu oy vermeden de görür |
+| Sonuçlar | Oy verince görünür. Anket sahibi kendi anketinin sonucunu oy vermeden de görür. Süresi dolan anketin sonucu herkese açıktır |
 | Kendi anketine oy verme | Serbest |
-| Anket süresi | Yok, anketler açık kalır |
+| Anket süresi | 60 dakika (`POLL_LIFETIME`, `polls/models.py`). Süre dolunca oy verilemez |
 | Anketi düzenleme | Yok, çünkü verilmiş oyların anlamı değişir |
 | Anketi silme | Sadece sahibi, onay adımıyla |
-| Sıralama | En yeni en üstte, sayfa başına 20 anket |
+| Sıralama | Yeni: en yeni üstte. Popüler: en çok oy alan açık anket üstte (sayılar gösterilmez). Kapananlar: en yeni üstte. Sayfa başına 20 anket |
 | Giriş yöntemi | E-posta ve parola |
 
 ### Prototipte yok
@@ -140,7 +141,9 @@ Oy sayıları ayrı bir alanda tutulmaz, sorguda `Count` ile hesaplanır.
 
 | Adres | İşlev | Erişim |
 |---|---|---|
-| `/` | Anket akışı, kartlardan doğrudan oylama | Herkes |
+| `/` | Açık anketler (Yeni), kartlardan doğrudan oylama | Herkes |
+| `/populer/` | Açık anketler, oy sayısına göre | Herkes |
+| `/kapananlar/` | Süresi dolan anketler ve sonuçları | Herkes |
 | `/anket/<id>/` | Tek anket, paylaşılabilir bağlantı | Herkes |
 | `/anket/<id>/oy/` | Oy verme (sadece POST) | Herkes |
 | `/anket/yeni/` | Anket oluşturma | Üye |
@@ -430,6 +433,21 @@ Her fazın sonundaki istem doğrudan Claude Code'a yapıştırılabilir. Her faz
 - https://vercel.com/docs/frameworks/full-stack/django
 - https://supabase.com/docs/guides/database/connecting-to-postgres
 
+## Faz 8: Anket süresi ve sekmeler
+
+**Yapılacaklar**
+
+- Her anket oluşturulduktan 60 dakika sonra kapanır. Süre `created_at` üzerinden hesaplanır, ayrı alan veya zamanlanmış görev yoktur
+- Ana sayfada Yeni, Popüler ve Kapananlar sekmeleri
+- Kartta kalan süre ("32 dk kaldı") veya "Süresi doldu"
+
+**Bitti sayılması için**
+
+- Süresi dolan ankete üye de misafir de oy veremez.
+- Kapanan anketin sonucunu herkes görür.
+- Popüler sekmesi açık anketleri oy sayısına göre sıralar, sayıları sızdırmaz.
+- Önceki fazların testleri hâlâ geçer.
+
 ---
 
 ## Prototipten sonra
@@ -441,4 +459,4 @@ Siteyi geniş kitleye duyurmadan önce ele alınacaklar:
 3. Kayıt ve oylamada istek sınırlama, bot koruması
 4. Gizlilik metni, çerez bilgilendirmesi ve hesap silme (KVKK)
 
-Kullanıcı ilgisine göre eklenebilecekler: kategoriler, popüler anketler, arama, paylaşma düğmesi, süreli anketler, yorumlar.
+Kullanıcı ilgisine göre eklenebilecekler: kategoriler, arama, paylaşma düğmesi, anket sahibinin süre seçmesi, yorumlar.

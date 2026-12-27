@@ -5,11 +5,16 @@
     <h1>Kararsız mı kaldın?</h1>
     <p class="muted">Sor, herkes oylasın.</p>
   </header>
+  <nav class="tabs" aria-label="Anket listeleri">
+    <a href="{% url 'polls:home' %}"{% if tab == "new" %} aria-current="page"{% endif %}>Yeni</a>
+    <a href="{% url 'polls:popular' %}"{% if tab == "popular" %} aria-current="page"{% endif %}>Popüler</a>
+    <a href="{% url 'polls:closed' %}"{% if tab == "closed" %} aria-current="page"{% endif %}>Kapananlar</a>
+  </nav>
   {% for poll in polls %}
     {% include "polls/_card.html" %}
   {% empty %}
     <section class="card empty">
-      <p>Henüz anket yok. İlk soruyu sen sor.</p>
+      <p>{% if no_polls_at_all %}Henüz anket yok. İlk soruyu sen sor.{% elif tab == "closed" %}Henüz kapanan anket yok.{% else %}Şu an açık anket yok. Yeni bir soru sor.{% endif %}</p>
       <a class="button" href="{% url 'polls:create' %}">Anket oluştur</a>
     </section>
   {% endfor %}
