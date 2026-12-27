@@ -46,7 +46,7 @@ h1, h2 {
 
 a {
   color: var(--primary);
-  text-underline-offset: 3px;
+  text-decoration: none;
 }
 
 :focus-visible {
@@ -174,7 +174,6 @@ a {
   color: var(--primary);
   font: inherit;
   font-weight: 600;
-  text-decoration: underline;
   cursor: pointer;
 }
 
@@ -207,6 +206,7 @@ a {
 }
 
 .muted a {
+  font-weight: 700; /* alt çizgi yok, bağlantı yalnızca renkle ayrılmasın */
   display: inline-block;
   padding: 10px 0; /* dokunma alanı en az 44 px */
 }
@@ -451,10 +451,6 @@ button.option.has-results:hover,
   display: flex;
   flex-wrap: wrap;
   column-gap: 20px;
-}
-
-.poll-actions .button-link {
-  text-decoration: none;
 }
 
 .comments-title {
