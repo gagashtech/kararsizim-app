@@ -10,7 +10,7 @@ Bu dosya projenin tek kaynağıdır. Claude Code her oturumda önce bunu okur, s
 - [x] Faz 4: Oylama
 - [x] Faz 5: Arayüz
 - [x] Faz 6: Supabase veritabanı
-- [ ] Faz 7: Vercel ile yayına alma
+- [x] Faz 7: Vercel ile yayına alma
 
 ## 1. Proje özeti
 
